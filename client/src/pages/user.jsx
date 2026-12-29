@@ -254,31 +254,6 @@ export function ReportItemPage() {
       />
     );
   }
-  async function loadSessions() {
-    try {
-      const { data } = await api.get('/users/sessions');
-      setSessions(data.data.sessions);
-    } catch {
-      setSessions([]);
-    }
-  }
-  useEffect(() => {
-    loadSessions();
-  }, []);
-  async function deleteMyAccount(event) {
-    event.preventDefault();
-    if (!window.confirm('Account permanent delete ho jayega — sare cards, chats aur data hat jayega. Pakka?')) return;
-    setError('');
-    setBusyAction('delete');
-    try {
-      await api.delete('/users/profile', { data: { password: deletePassword } });
-      setUser(null);
-      window.location.href = '/';
-    } catch (err) {
-      setError(apiError(err));
-      setBusyAction('');
-    }
-  }
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader
@@ -1221,6 +1196,31 @@ export function ProfilePage() {
       setMessage('Password changed and session refreshed.');
     } catch (err) {
       setError(apiError(err));
+    }
+  }
+  async function loadSessions() {
+    try {
+      const { data } = await api.get('/users/sessions');
+      setSessions(data.data.sessions);
+    } catch {
+      setSessions([]);
+    }
+  }
+  useEffect(() => {
+    loadSessions();
+  }, []);
+  async function deleteMyAccount(event) {
+    event.preventDefault();
+    if (!window.confirm('Account permanent delete ho jayega — sare cards, chats aur data hat jayega. Pakka?')) return;
+    setError('');
+    setBusyAction('delete');
+    try {
+      await api.delete('/users/profile', { data: { password: deletePassword } });
+      setUser(null);
+      window.location.href = '/';
+    } catch (err) {
+      setError(apiError(err));
+      setBusyAction('');
     }
   }
   return (
