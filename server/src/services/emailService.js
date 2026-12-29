@@ -1,4 +1,4 @@
-﻿const nodemailer = require('nodemailer');
+const nodemailer = require('nodemailer');
 const env = require('../config/env');
 
 function getTransporter() {
@@ -11,6 +11,24 @@ function getTransporter() {
   });
 }
 async function sendEmail({ to, subject, text }) {
+  if (env.BREVO_API_KEY && env.MAIL_FROM) {
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': env.BREVO_API_KEY,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender: { name: 'FindIt', email: env.MAIL_FROM },
+        to: [{ email: to }],
+        subject,
+        textContent: text,
+      }),
+    });
+    if (!response.ok) throw new Error(`Brevo email failed with status ${response.status}`);
+    return { queued: true };
+  }
   const transporter = getTransporter();
   if (!transporter) {
     console.warn('SMTP is not configured; email was not sent:', subject);
@@ -49,4 +67,3 @@ async function sendVerificationEmail(user, token) {
   }));
 }
 module.exports = { sendEmail, sendPasswordResetEmail, sendVerificationEmail };
-
