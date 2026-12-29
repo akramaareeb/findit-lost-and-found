@@ -13,7 +13,15 @@ const routes = require('./routes');
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', env.isProduction ? 1 : false);
-app.use(helmet({contentSecurityPolicy:{directives:{imgSrc:['self','data:','blob:','https://res.cloudinary.com']}}}));
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        imgSrc: ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com'],
+      },
+    },
+  }),
+);
 app.use(
   cors({
     origin(origin, callback) {
