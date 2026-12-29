@@ -11,7 +11,7 @@
       - key: NODE_ENV
         value: production
       - key: CLIENT_URLS
-        sync: false
+      value: https://findit-h4po.onrender.com
       - key: MONGODB_URI
         sync: false
       - key: JWT_ACCESS_SECRET
