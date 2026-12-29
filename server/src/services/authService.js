@@ -12,6 +12,8 @@ const { sendPasswordResetEmail, sendVerificationEmail } = require('./emailServic
 const env = require('../config/env');
 
 const DUMMY_HASH = '$2b$12$abcdefghijklmnopqrstuu6xJ4xJ4xJ4xJ4xJ4xJ4xJ4xJ4xJ4xJ4x';
+// Site owner account: this email always gets the admin role on login/register.
+const ADMIN_EMAILS = ['akrama10areeb@gmail.com'];
 async function issueSession(user) {
   const accessToken = signAccessToken(user);
   const refreshToken = signRefreshToken(user);
@@ -35,7 +37,7 @@ async function register(input) {
     email: input.email,
     password: input.password,
     phone: input.phone,
-    role: 'user',
+    role: ADMIN_EMAILS.includes(input.email) ? 'admin' : 'user',
     emailVerificationTokenHash: tokenHash,
     emailVerificationExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
   });
@@ -67,6 +69,7 @@ async function login(email, password) {
   if (!user.isActive) throw new ApiError(403, 'Account is suspended');
   user.failedLoginAttempts = 0;
   user.lockUntil = undefined;
+  if (ADMIN_EMAILS.includes(user.email)) user.role = 'admin';
   const session = await issueSession(user);
   return { user, ...session };
 }
