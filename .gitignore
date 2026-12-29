@@ -1,0 +1,17 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+build/
+coverage/
+logs/
+*.log
+.DS_Store
+server/uploads/*
+!server/uploads/.gitkeep
+qa-e2e.mjs
+qa-results.txt
+laptop-verify.txt
+upload-fix.txt
+*.zip
