@@ -254,6 +254,20 @@ export function ReportItemPage() {
       />
     );
   }
+  async function deleteMyAccount(event) {
+    event.preventDefault();
+    if (!window.confirm('Account permanent delete ho jayega — sare cards, chats aur data hat jayega. Pakka?')) return;
+    setError('');
+    setBusyAction('delete');
+    try {
+      await api.delete('/users/profile', { data: { password: deletePassword } });
+      setUser(null);
+      window.location.href = '/';
+    } catch (err) {
+      setError(apiError(err));
+      setBusyAction('');
+    }
+  }
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader
@@ -1150,6 +1164,7 @@ export function NotificationsPage() {
 
 export function ProfilePage() {
   const { user, setUser } = useAuth();
+  const [deletePassword, setDeletePassword] = useState('');
   const [profile, setProfile] = useState({ name: user.name, phone: user.phone || '' });
   const [passwords, setPasswords] = useState({ currentPassword: '', newPassword: '' });
   const [message, setMessage] = useState('');
@@ -1315,6 +1330,27 @@ export function ProfilePage() {
           }}
         />
         {busyAction === 'image' && <p className="mt-2 text-sm text-stone-600">Uploading...</p>}
+      <form className="card mt-6 space-y-4 border-red-200" onSubmit={deleteMyAccount}>
+        <h2 className="text-xl font-bold text-red-700">Delete my account</h2>
+        <p className="text-sm text-stone-600">
+          Ye permanent hai. Tumhare sare cards, chats, claims aur data hamesha ke liye hat jayega.
+          Confirm karne ke liye apna password dalo.
+        </p>
+        <div>
+          <label className="label">Password</label>
+          <input
+            className="input"
+            type="password"
+            required
+            autoComplete="current-password"
+            value={deletePassword}
+            onChange={(e) => setDeletePassword(e.target.value)}
+          />
+        </div>
+        <button className="btn-danger" disabled={busyAction === 'delete'}>
+          {busyAction === 'delete' ? 'Deleting...' : 'Permanently delete my account'}
+        </button>
+      </form>
       </div>
     </div>
   );

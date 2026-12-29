@@ -6,27 +6,54 @@
   color-scheme: light;
 }
 body {
-  @apply bg-paper font-sans text-stone-900 antialiased;
+  @apply font-sans text-stone-900 antialiased;
+  background:
+    radial-gradient(900px 420px at 85% -10%, rgba(245, 197, 66, 0.20), transparent 60%),
+    radial-gradient(800px 400px at -10% 10%, rgba(31, 106, 82, 0.14), transparent 60%),
+    linear-gradient(180deg, #fdf9f0 0%, #faf6ef 45%, #f6efe1 100%);
+  min-height: 100vh;
+}
+::selection {
+  background: #f5c542;
+  color: #173b2c;
 }
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60;
+    background: linear-gradient(135deg, #22765a 0%, #185743 55%, #124636 100%);
+    box-shadow: 0 8px 20px rgba(24, 87, 67, 0.28);
+  }
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 26px rgba(24, 87, 67, 0.34);
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(0);
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-cream px-5 py-2.5 text-sm font-semibold text-stone-800 transition hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-5 py-2.5 text-sm font-semibold text-stone-800 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60;
+    box-shadow: 0 4px 14px rgba(180, 130, 30, 0.12);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    transform: translateY(-1px);
   }
   .btn-danger {
     @apply inline-flex items-center justify-center gap-2 rounded-xl bg-red-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60;
+    box-shadow: 0 8px 20px rgba(185, 28, 28, 0.25);
   }
   .input {
-    @apply w-full rounded-xl border border-stone-300 bg-cream px-4 py-3 text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100;
+    @apply w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100;
   }
   .label {
     @apply mb-2 block text-sm font-semibold text-stone-800;
   }
   .card {
-    @apply rounded-2xl border border-stone-200 bg-cream p-6 shadow-soft;
+    @apply rounded-2xl border border-amber-100 bg-cream p-6 shadow-soft transition;
+  }
+  .card:hover {
+    border-color: #f3dfae;
+    box-shadow: 0 16px 36px rgba(68, 52, 35, 0.13);
   }
   .badge {
     @apply inline-flex rounded-full px-2.5 py-1 text-xs font-semibold capitalize;

@@ -1,7 +1,7 @@
 const User = require('../models/User');
 const authService = require('../services/authService');
 const asyncHandler = require('../utils/asyncHandler');
-const { setAuthCookies } = require('../utils/tokens');
+const { setAuthCookies, clearAuthCookies } = require('../utils/tokens');
 const ApiError = require('../utils/ApiError');
 const { uploadImage, deleteImages } = require('../services/storageService');
 
@@ -50,4 +50,12 @@ const updateProfileImage = asyncHandler(async (req, res) => {
   await deleteImages(oldImage);
   res.status(200).json({ success: true, message: 'Profile image updated', data: { user } });
 });
-module.exports = { getProfile, updateProfile, changePassword, updateProfileImage };
+const deleteMyAccount = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user.id).select('+password');
+  if (!user || !(await user.comparePassword(req.body.password || '')))
+    throw new ApiError(401, 'Password is incorrect');
+  await authService.deleteAccount(req.user.id);
+  clearAuthCookies(res);
+  res.status(200).json({ success: true, message: 'Your account has been permanently deleted' });
+});
+module.exports = { getProfile, updateProfile, changePassword, updateProfileImage, deleteMyAccount };

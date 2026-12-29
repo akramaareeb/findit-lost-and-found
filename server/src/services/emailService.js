@@ -66,4 +66,11 @@ async function sendVerificationEmail(user, token) {
     text: `Verify your email using this link. It expires in 24 hours: ${url}`,
   }));
 }
-module.exports = { sendEmail, sendPasswordResetEmail, sendVerificationEmail };
+async function sendOtpEmail(email, otp) {
+  return sendEmail({
+    to: email,
+    subject: 'Your FindIt verification code',
+    text: `Your FindIt verification code is ${otp}. It expires in 10 minutes. Do not share it with anyone.`,
+  });
+}
+module.exports = { sendEmail, sendPasswordResetEmail, sendVerificationEmail, sendOtpEmail };

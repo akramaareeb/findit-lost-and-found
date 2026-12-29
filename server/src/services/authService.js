@@ -1,5 +1,6 @@
 const bcrypt = require('bcrypt');
-const User = require('../models/User');
+const { User, Item, Claim, Conversation, Message, Notification, Report } = require('../models');
+const { deleteImages } = require('./storageService');
 const ApiError = require('../utils/ApiError');
 const {
   signAccessToken,
@@ -8,7 +9,8 @@ const {
   hashToken,
   createOpaqueToken,
 } = require('../utils/tokens');
-const { sendPasswordResetEmail, sendVerificationEmail } = require('./emailService');
+const { sendPasswordResetEmail, sendVerificationEmail, sendOtpEmail } = require('./emailService');
+const crypto = require('crypto');
 const env = require('../config/env');
 
 const DUMMY_HASH = '$2b$12$abcdefghijklmnopqrstuu6xJ4xJ4xJ4xJ4xJ4xJ4xJ4xJ4xJ4xJ4x';
@@ -28,22 +30,46 @@ async function issueSession(user) {
   await user.save();
   return { accessToken, refreshToken };
 }
-async function register(input) {
+const pendingRegistrations = new Map();
+async function registerStart(input) {
   const existing = await User.findOne({ email: input.email }).select('_id');
   if (existing) throw new ApiError(409, 'An account with this email already exists');
-  const { token, tokenHash } = createOpaqueToken();
+  const otp = String(crypto.randomInt(100000, 1000000));
+  pendingRegistrations.set(input.email, {
+    input,
+    otpHash: hashToken(otp),
+    expiresAt: Date.now() + 10 * 60 * 1000,
+    attempts: 0,
+  });
+  await sendOtpEmail(input.email, otp);
+  return { email: input.email };
+}
+async function registerVerify(email, otp) {
+  const pending = pendingRegistrations.get(email);
+  if (!pending || pending.expiresAt < Date.now()) {
+    pendingRegistrations.delete(email);
+    throw new ApiError(400, 'Verification code expired. Please register again');
+  }
+  pending.attempts += 1;
+  if (pending.attempts > 5) {
+    pendingRegistrations.delete(email);
+    throw new ApiError(429, 'Too many wrong codes. Please register again');
+  }
+  if (hashToken(otp) !== pending.otpHash) throw new ApiError(400, 'Wrong verification code');
+  pendingRegistrations.delete(email);
+  const input = pending.input;
+  const existing = await User.findOne({ email }).select('_id');
+  if (existing) throw new ApiError(409, 'An account with this email already exists');
   const user = await User.create({
     name: input.name,
     email: input.email,
     password: input.password,
     phone: input.phone,
     role: ADMIN_EMAILS.includes(input.email) ? 'admin' : 'user',
-    emailVerificationTokenHash: tokenHash,
-    emailVerificationExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    isEmailVerified: true,
   });
   const fullUser = await User.findById(user.id).select('+refreshTokens');
   const session = await issueSession(fullUser);
-  await sendVerificationEmail(fullUser, token);
   return { user: fullUser, ...session };
 }
 async function login(email, password) {
@@ -182,8 +208,29 @@ async function changePassword(userId, currentPassword, newPassword) {
   const session = await issueSession(user);
   return { user, ...session };
 }
+async function deleteAccount(userId) {
+  const user = await User.findById(userId);
+  if (!user) throw new ApiError(404, 'User not found');
+  const items = await Item.find({ createdBy: userId }).select('images');
+  const itemIds = items.map((i) => i._id);
+  const conversations = await Conversation.find({ participants: userId }).select('_id');
+  const conversationIds = conversations.map((c) => c._id);
+  await Message.deleteMany({ $or: [{ sender: userId }, { conversation: { $in: conversationIds } }] });
+  await Conversation.deleteMany({ participants: userId });
+  await Claim.deleteMany({ $or: [{ claimant: userId }, { owner: userId }, { item: { $in: itemIds } }] });
+  await Notification.deleteMany({ recipient: userId });
+  await Report.deleteMany({ $or: [{ reportedBy: userId }, { targetType: 'user', targetId: userId }] }).catch(() => {});
+  await Item.deleteMany({ createdBy: userId });
+  const images = items.flatMap((i) => i.images || []);
+  if (user.profileImage?.publicId) images.push(user.profileImage);
+  await deleteImages(images).catch(() => {});
+  await User.findByIdAndDelete(userId);
+}
 module.exports = {
-  register,
+  deleteAccount,
+  ADMIN_EMAILS,
+  registerStart,
+  registerVerify,
   login,
   refresh,
   logout,

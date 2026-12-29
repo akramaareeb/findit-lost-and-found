@@ -237,6 +237,26 @@ export function AdminUsersPage() {
                       }
                     >
                       {busyId === user._id ? 'Working...' : user.isActive ? 'Suspend' : 'Activate'}
+                    </button>{' '}
+                    <button
+                      className="btn-danger"
+                      disabled={user._id === currentUser._id || busyId === user._id}
+                      onClick={async () => {
+                        if (!window.confirm(`${user.name} (${user.email}) ka account permanent delete karein? Uske sare cards aur data hat jayega.`)) return;
+                        setBusyId(user._id);
+                        setMessage('');
+                        try {
+                          await api.delete(`/admin/users/${user._id}`);
+                          setMessage('User account permanently deleted');
+                          await load();
+                        } catch (err) {
+                          setMessage(apiError(err));
+                        } finally {
+                          setBusyId('');
+                        }
+                      }}
+                    >
+                      Delete account
                     </button>
                   </td>
                 </tr>

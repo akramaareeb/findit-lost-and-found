@@ -24,6 +24,11 @@ const registerSchema = z.object({
   query: empty,
   params: empty,
 });
+const registerVerifySchema = z.object({
+  body: z.object({ email, otp: z.string().regex(/^\d{6}$/, 'Enter the 6-digit code') }).strict(),
+  query: empty,
+  params: empty,
+});
 const loginSchema = z.object({
   body: z.object({ email, password: z.string().min(1).max(128) }).strict(),
   query: empty,
@@ -72,6 +77,7 @@ const updateProfileSchema = z.object({
 });
 module.exports = {
   registerSchema,
+  registerVerifySchema,
   loginSchema,
   forgotPasswordSchema,
   resetPasswordSchema,

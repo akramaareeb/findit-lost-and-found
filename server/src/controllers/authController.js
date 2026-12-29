@@ -6,8 +6,15 @@ function sendSession(res, statusCode, message, result) {
   const csrfToken = setAuthCookies(res, result.accessToken, result.refreshToken);
   res.status(statusCode).json({ success: true, message, data: { user: result.user, csrfToken } });
 }
-const register = asyncHandler(async (req, res) => {
-  const result = await authService.register(req.body);
+const registerStart = asyncHandler(async (req, res) => {
+  await authService.registerStart(req.body);
+  res.status(200).json({
+    success: true,
+    message: 'Verification code sent to your email',
+  });
+});
+const registerVerify = asyncHandler(async (req, res) => {
+  const result = await authService.registerVerify(req.body.email, req.body.otp);
   sendSession(res, 201, 'Account created successfully', result);
 });
 const login = asyncHandler(async (req, res) => {
@@ -54,7 +61,8 @@ const me = asyncHandler(async (req, res) => {
   res.status(200).json({ success: true, data: { user: req.user } });
 });
 module.exports = {
-  register,
+  registerStart,
+  registerVerify,
   login,
   refresh,
   logout,

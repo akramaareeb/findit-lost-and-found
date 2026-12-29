@@ -1,7 +1,8 @@
 const crypto = require('crypto');
 const ApiError = require('../utils/ApiError');
 const exemptPaths = new Set([
-  '/api/v1/auth/register',
+  '/api/v1/auth/register/start',
+  '/api/v1/auth/register/verify',
   '/api/v1/auth/login',
   '/api/v1/auth/forgot-password',
 ]);

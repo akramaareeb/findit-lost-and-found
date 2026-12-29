@@ -103,6 +103,9 @@ export function RegisterPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [error, setError] = useState('');
+  const [otpSentTo, setOtpSentTo] = useState('');
+  const [otp, setOtp] = useState('');
+  const [busy, setBusy] = useState(false);
   const {
     register,
     handleSubmit,
@@ -111,18 +114,69 @@ export function RegisterPage() {
   async function onSubmit(values) {
     setError('');
     try {
-      await createAccount({ ...values, phone: values.phone || undefined });
-      navigate(safeDestination(location), { replace: true });
+      await api.post('/auth/register/start', { ...values, phone: values.phone || undefined });
+      setOtpSentTo(values.email);
     } catch (err) {
       setError(apiError(err));
     }
   }
+  async function verifyOtp(event) {
+    event.preventDefault();
+    setError('');
+    setBusy(true);
+    try {
+      await createAccount({ email: otpSentTo, otp });
+      navigate(safeDestination(location), { replace: true });
+    } catch (err) {
+      setError(apiError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
   if (loading) return <Spinner />;
   if (user) return <Navigate to={safeDestination(location)} replace />;
+  if (otpSentTo) {
+    return (
+      <AuthShell
+        title="Check your email"
+        description={`We sent a 6-digit code to ${otpSentTo}. Enter it to create your account.`}
+      >
+        <form className="mt-6 space-y-4" onSubmit={verifyOtp}>
+          {error && <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+          <div>
+            <label className="label">Verification code</label>
+            <input
+              className="input text-center text-2xl tracking-[0.4em]"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              required
+              value={otp}
+              onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+            />
+          </div>
+          <button className="btn-primary w-full" disabled={busy || otp.length !== 6}>
+            {busy ? 'Verifying...' : 'Verify and create account'}
+          </button>
+        </form>
+        <p className="mt-5 text-sm text-stone-600">
+          Code nahi aaya? Spam folder check karo, ya{' '}
+          <button
+            type="button"
+            className="font-semibold text-brand-700"
+            onClick={() => setOtpSentTo('')}
+          >
+            wapas jaakar dobara bhejo
+          </button>
+          .
+        </p>
+      </AuthShell>
+    );
+  }
   return (
     <AuthShell
       title="Create your account"
-      description="Report items, receive matches and communicate safely."
+      description="Report items, receive matches and communicate safely. We will email you a verification code first."
     >
       <form className="mt-6 space-y-4" onSubmit={handleSubmit(onSubmit)}>
         {error && <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
@@ -152,7 +206,7 @@ export function RegisterPage() {
           <FieldError error={errors.password} />
         </div>
         <button className="btn-primary w-full" disabled={isSubmitting}>
-          {isSubmitting ? 'Creating account...' : 'Create account'}
+          {isSubmitting ? 'Sending code...' : 'Send verification code'}
         </button>
       </form>
       <p className="mt-5 text-sm text-stone-600">

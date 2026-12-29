@@ -14,4 +14,5 @@ router.patch(
   validate(validators.changePasswordSchema),
   controller.changePassword,
 );
+router.delete('/profile', controller.deleteMyAccount);
 module.exports = router;

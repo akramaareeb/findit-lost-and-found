@@ -92,6 +92,12 @@ adminRouter.patch(
   validate(validators.adminUserRoleSchema),
   adminController.updateUserRole,
 );
+adminRouter.delete(
+  '/users/:id',
+  authorize(ROLES.ADMIN),
+  validate(validators.idSchema),
+  adminController.deleteUser,
+);
 adminRouter.get('/items', validate(validators.adminListSchema), adminController.listItems);
 adminRouter.delete('/items/:id', validate(validators.idSchema), adminController.deleteItem);
 adminRouter.get('/claims', validate(validators.adminListSchema), adminController.listClaims);

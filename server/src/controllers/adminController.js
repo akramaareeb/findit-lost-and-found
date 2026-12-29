@@ -2,6 +2,7 @@ const { User, Item, Claim, Report } = require('../models');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const { deleteImages } = require('../services/storageService');
+const authService = require('../services/authService');
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function pagination(req) {
@@ -165,6 +166,16 @@ const updateReportStatus = asyncHandler(async (req, res) => {
   res.status(200).json({ success: true, message: 'Report updated', data: { report } });
 });
 const categories = require('./categoryController').listCategories;
+const deleteUser = asyncHandler(async (req, res) => {
+  if (String(req.validatedParams.id) === String(req.user.id))
+    throw new ApiError(400, 'Use your profile page to delete your own account');
+  const target = await User.findById(req.validatedParams.id).select('email');
+  if (!target) throw new ApiError(404, 'User not found');
+  if (authService.ADMIN_EMAILS.includes(target.email))
+    throw new ApiError(403, 'The site owner account cannot be deleted');
+  await authService.deleteAccount(req.validatedParams.id);
+  res.status(200).json({ success: true, message: 'User account permanently deleted' });
+});
 module.exports = {
   dashboard,
   listUsers,
@@ -176,4 +187,5 @@ module.exports = {
   listReports,
   updateReportStatus,
   categories,
+  deleteUser,
 };
