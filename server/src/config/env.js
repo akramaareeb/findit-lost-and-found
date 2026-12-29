@@ -1,4 +1,4 @@
-const path = require('path');
+﻿const path = require('path');
 const dotenv = require('dotenv');
 const { z } = require('zod');
 
@@ -38,9 +38,6 @@ if (parsed.data.NODE_ENV === 'production') {
     'CLOUDINARY_CLOUD_NAME',
     'CLOUDINARY_API_KEY',
     'CLOUDINARY_API_SECRET',
-    'SMTP_HOST',
-    'SMTP_USER',
-    'SMTP_PASS',
   ];
   const missing = required.filter((key) => !parsed.data[key]);
   if (missing.length) {

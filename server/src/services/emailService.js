@@ -1,4 +1,4 @@
-const nodemailer = require('nodemailer');
+﻿const nodemailer = require('nodemailer');
 const env = require('../config/env');
 
 function getTransporter() {
@@ -13,9 +13,8 @@ function getTransporter() {
 async function sendEmail({ to, subject, text }) {
   const transporter = getTransporter();
   if (!transporter) {
-    if (env.isProduction) throw new Error('SMTP is not configured');
-    console.info(`Email queued for ${to}: ${subject}`);
-    return { queued: true };
+    console.warn('SMTP is not configured; email was not sent:', subject);
+    return { queued: false, skipped: true };
   }
   return transporter.sendMail({ from: env.EMAIL_FROM, to, subject, text });
 }
@@ -50,3 +49,4 @@ async function sendVerificationEmail(user, token) {
   }));
 }
 module.exports = { sendEmail, sendPasswordResetEmail, sendVerificationEmail };
+
