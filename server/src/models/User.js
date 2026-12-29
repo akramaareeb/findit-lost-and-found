@@ -8,8 +8,10 @@ const refreshTokenSchema = new mongoose.Schema(
     expiresAt: { type: Date, required: true },
     createdAt: { type: Date, default: Date.now },
     rotatedAt: { type: Date },
+    device: { type: String, maxlength: 200 },
+    ip: { type: String, maxlength: 60 },
+    lastUsedAt: { type: Date, default: Date.now },
   },
-  { _id: false },
 );
 
 const userSchema = new mongoose.Schema(

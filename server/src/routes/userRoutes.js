@@ -15,4 +15,7 @@ router.patch(
   controller.changePassword,
 );
 router.delete('/profile', controller.deleteMyAccount);
+router.get('/sessions', controller.listSessions);
+router.delete('/sessions/others', controller.revokeOtherSessions);
+router.delete('/sessions/:id', controller.revokeSession);
 module.exports = router;

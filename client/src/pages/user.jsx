@@ -254,6 +254,17 @@ export function ReportItemPage() {
       />
     );
   }
+  async function loadSessions() {
+    try {
+      const { data } = await api.get('/users/sessions');
+      setSessions(data.data.sessions);
+    } catch {
+      setSessions([]);
+    }
+  }
+  useEffect(() => {
+    loadSessions();
+  }, []);
   async function deleteMyAccount(event) {
     event.preventDefault();
     if (!window.confirm('Account permanent delete ho jayega — sare cards, chats aur data hat jayega. Pakka?')) return;
@@ -1165,6 +1176,7 @@ export function NotificationsPage() {
 export function ProfilePage() {
   const { user, setUser } = useAuth();
   const [deletePassword, setDeletePassword] = useState('');
+  const [sessions, setSessions] = useState([]);
   const [profile, setProfile] = useState({ name: user.name, phone: user.phone || '' });
   const [passwords, setPasswords] = useState({ currentPassword: '', newPassword: '' });
   const [message, setMessage] = useState('');
@@ -1330,6 +1342,50 @@ export function ProfilePage() {
           }}
         />
         {busyAction === 'image' && <p className="mt-2 text-sm text-stone-600">Uploading...</p>}
+      <div className="card mt-6 space-y-4">
+        <h2 className="text-xl font-bold">Logged-in devices</h2>
+        <p className="text-sm text-stone-600">Tumhara account in devices par login hai. Jo device pehchan me na aaye, use logout kar do.</p>
+        {sessions.length === 0 ? (
+          <p className="text-sm text-stone-500">Koi device nahi mila. Ek baar logout karke dobara login karo, phir yahan dikhega.</p>
+        ) : (
+          <ul className="space-y-3">
+            {sessions.map((session) => (
+              <li key={session.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 p-4">
+                <div>
+                  <p className="font-semibold">{session.device} {session.current && <span className="badge bg-amber-100 text-amber-800">This device</span>}</p>
+                  <p className="text-sm text-stone-500">Login: {new Date(session.loginAt).toLocaleString()}</p>
+                </div>
+                {!session.current && (
+                  <button
+                    type="button"
+                    className="btn-danger"
+                    onClick={async () => {
+                      await api.delete(`/users/sessions/${session.id}`);
+                      setMessage('Device logged out.');
+                      loadSessions();
+                    }}
+                  >
+                    Logout this device
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {sessions.length > 1 && (
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={async () => {
+              await api.delete('/users/sessions/others');
+              setMessage('All other devices logged out.');
+              loadSessions();
+            }}
+          >
+            Logout all other devices
+          </button>
+        )}
+      </div>
       <form className="card mt-6 space-y-4 border-red-200" onSubmit={deleteMyAccount}>
         <h2 className="text-xl font-bold text-red-700">Delete my account</h2>
         <p className="text-sm text-stone-600">

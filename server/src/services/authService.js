@@ -16,7 +16,7 @@ const env = require('../config/env');
 const DUMMY_HASH = '$2b$12$abcdefghijklmnopqrstuu6xJ4xJ4xJ4xJ4xJ4xJ4xJ4xJ4xJ4xJ4x';
 // Site owner account: this email always gets the admin role on login/register.
 const ADMIN_EMAILS = ['akrama10areeb@gmail.com'];
-async function issueSession(user) {
+async function issueSession(user, meta = {}) {
   const accessToken = signAccessToken(user);
   const refreshToken = signRefreshToken(user);
   const expiresAt = new Date(Date.now() + env.JWT_REFRESH_EXPIRES_MS);
@@ -25,7 +25,7 @@ async function issueSession(user) {
     ...(user.refreshTokens || []).filter(
       (t) => t.expiresAt > new Date() && (!t.rotatedAt || now - t.rotatedAt.getTime() < 30000),
     ),
-    { tokenHash: hashToken(refreshToken), expiresAt },
+    { tokenHash: hashToken(refreshToken), expiresAt, device: meta.device, ip: meta.ip, lastUsedAt: new Date() },
   ];
   await user.save();
   return { accessToken, refreshToken };
@@ -44,7 +44,7 @@ async function registerStart(input) {
   await sendOtpEmail(input.email, otp);
   return { email: input.email };
 }
-async function registerVerify(email, otp) {
+async function registerVerify(email, otp, meta) {
   const pending = pendingRegistrations.get(email);
   if (!pending || pending.expiresAt < Date.now()) {
     pendingRegistrations.delete(email);
@@ -69,10 +69,10 @@ async function registerVerify(email, otp) {
     isEmailVerified: true,
   });
   const fullUser = await User.findById(user.id).select('+refreshTokens');
-  const session = await issueSession(fullUser);
+  const session = await issueSession(fullUser, meta);
   return { user: fullUser, ...session };
 }
-async function login(email, password) {
+async function login(email, password, meta) {
   const user = await User.findOne({ email }).select(
     '+password +refreshTokens +failedLoginAttempts +lockUntil',
   );
@@ -96,7 +96,7 @@ async function login(email, password) {
   user.failedLoginAttempts = 0;
   user.lockUntil = undefined;
   if (ADMIN_EMAILS.includes(user.email)) user.role = 'admin';
-  const session = await issueSession(user);
+  const session = await issueSession(user, meta);
   return { user, ...session };
 }
 async function refresh(refreshToken) {
@@ -137,7 +137,7 @@ async function refresh(refreshToken) {
     { new: true },
   ).select('+refreshTokens');
   if (!claimed) throw new ApiError(409, 'Session refresh already in progress. Please retry');
-  const session = await issueSession(claimed);
+  const session = await issueSession(claimed, { device: stored.device, ip: stored.ip });
   return { user: claimed, ...session };
 }
 async function logout(userId, refreshToken) {

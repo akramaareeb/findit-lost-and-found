@@ -2,6 +2,7 @@ const authService = require('../services/authService');
 const asyncHandler = require('../utils/asyncHandler');
 const { setAuthCookies, clearAuthCookies } = require('../utils/tokens');
 
+const meta = (req) => ({ device: req.get('user-agent') || 'Unknown device', ip: req.ip });
 function sendSession(res, statusCode, message, result) {
   const csrfToken = setAuthCookies(res, result.accessToken, result.refreshToken);
   res.status(statusCode).json({ success: true, message, data: { user: result.user, csrfToken } });
@@ -14,11 +15,11 @@ const registerStart = asyncHandler(async (req, res) => {
   });
 });
 const registerVerify = asyncHandler(async (req, res) => {
-  const result = await authService.registerVerify(req.body.email, req.body.otp);
+  const result = await authService.registerVerify(req.body.email, req.body.otp, meta(req));
   sendSession(res, 201, 'Account created successfully', result);
 });
 const login = asyncHandler(async (req, res) => {
-  const result = await authService.login(req.body.email, req.body.password);
+  const result = await authService.login(req.body.email, req.body.password, meta(req));
   sendSession(res, 200, 'Logged in successfully', result);
 });
 const refresh = asyncHandler(async (req, res) => {
