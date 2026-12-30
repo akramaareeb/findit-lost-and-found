@@ -160,13 +160,13 @@ export function RegisterPage() {
           </button>
         </form>
         <p className="mt-5 text-sm text-stone-600">
-          Code nahi aaya? Spam folder check karo, ya{' '}
+          Didn't get the code? Check your spam folder, or{' '}
           <button
             type="button"
             className="font-semibold text-brand-700"
             onClick={() => setOtpSentTo('')}
           >
-            wapas jaakar dobara bhejo
+            go back and send it again
           </button>
           .
         </p>

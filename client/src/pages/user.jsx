@@ -1219,7 +1219,7 @@ export function ProfilePage() {
   }, []);
   async function deleteMyAccount(event) {
     event.preventDefault();
-    if (!window.confirm('Account permanent delete ho jayega — sare cards, chats aur data hat jayega. Pakka?')) return;
+    if (!window.confirm('Your account will be permanently deleted — all your cards, chats and data will be removed. Are you sure?')) return;
     setError('');
     setBusyAction('delete');
     try {
@@ -1321,7 +1321,7 @@ export function ProfilePage() {
               className="btn-danger"
               disabled={busyAction === 'image'}
               onClick={async () => {
-                if (!window.confirm('Profile photo remove kar dein?')) return;
+                if (!window.confirm('Remove your profile photo?')) return;
                 setBusyAction('image');
                 setError('');
                 setMessage('');
@@ -1372,9 +1372,9 @@ export function ProfilePage() {
         {busyAction === 'image' && <p className="mt-2 text-sm text-stone-600">Uploading...</p>}
       <div className="card mt-6 space-y-4">
         <h2 className="text-xl font-bold">Logged-in devices</h2>
-        <p className="text-sm text-stone-600">Tumhara account in devices par login hai. Jo device pehchan me na aaye, use logout kar do.</p>
+        <p className="text-sm text-stone-600">Your account is logged in on these devices. Log out any device you do not recognize.</p>
         {sessions.length === 0 ? (
-          <p className="text-sm text-stone-500">Koi device nahi mila. Ek baar logout karke dobara login karo, phir yahan dikhega.</p>
+          <p className="text-sm text-stone-500">No devices found. Log out and log in again, then your device will appear here.</p>
         ) : (
           <ul className="space-y-3">
             {sessions.map((session) => (
@@ -1417,8 +1417,8 @@ export function ProfilePage() {
       <form className="card mt-6 space-y-4 border-red-200" onSubmit={deleteMyAccount}>
         <h2 className="text-xl font-bold text-red-700">Delete my account</h2>
         <p className="text-sm text-stone-600">
-          Ye permanent hai. Tumhare sare cards, chats, claims aur data hamesha ke liye hat jayega.
-          Confirm karne ke liye apna password dalo.
+          This is permanent. All your cards, chats, claims and data will be deleted forever.
+          Enter your password to confirm.
         </p>
         <div>
           <label className="label">Password</label>

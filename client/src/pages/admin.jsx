@@ -242,7 +242,7 @@ export function AdminUsersPage() {
                       className="btn-danger"
                       disabled={user._id === currentUser._id || busyId === user._id}
                       onClick={async () => {
-                        if (!window.confirm(`${user.name} (${user.email}) ka account permanent delete karein? Uske sare cards aur data hat jayega.`)) return;
+                        if (!window.confirm(`${user.name} (${user.email}) — permanently delete this account? All their cards and data will be removed.`)) return;
                         setBusyId(user._id);
                         setMessage('');
                         try {
