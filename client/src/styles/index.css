@@ -62,3 +62,17 @@ body {
     @apply px-4 py-3 text-left text-sm;
   }
 }
+
+html.dark body {
+  background: linear-gradient(180deg, #0b1526 0%, #101d33 55%, #0b1526 100%);
+  color: #e7edf7;
+}
+html.dark header, html.dark footer { background: rgba(11, 21, 38, 0.95) !important; border-color: #22365a !important; }
+html.dark .card { background: #14233d; border-color: #22365a; color: #e7edf7; }
+html.dark .input { background: #0f1c31; border-color: #2a4470; color: #e7edf7; }
+html.dark .label { color: #cbd8ec; }
+html.dark .text-stone-600, html.dark .text-stone-500, html.dark .text-stone-700 { color: #a9bad3 !important; }
+html.dark .text-stone-800, html.dark .text-stone-900 { color: #e7edf7 !important; }
+html.dark .bg-cream { background-color: #14233d !important; }
+html.dark .bg-stone-100 { background-color: #1a2c4a !important; }
+html.dark .border-stone-200, html.dark .border-stone-300 { border-color: #22365a !important; }

@@ -2,6 +2,17 @@ import { Link } from 'react-router-dom';
 import { CalendarDays, CheckCircle2, MapPin, PackageSearch } from 'lucide-react';
 import { imageUrl } from '../../services/api';
 
+function timeAgo(date) {
+  const seconds = Math.floor((Date.now() - new Date(date).getTime()) / 1000);
+  if (seconds < 60) return 'just now';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days} day${days > 1 ? 's' : ''} ago`;
+  return new Date(date).toLocaleDateString();
+}
 export default function ItemCard({ item, match }) {
   const image = item.images?.[0]?.url;
   return (
@@ -42,7 +53,7 @@ export default function ItemCard({ item, match }) {
             </p>
             <p className="flex items-center gap-2">
               <CalendarDays size={16} />
-              {new Date(item.dateLostOrFound).toLocaleDateString()}
+              {new Date(item.dateLostOrFound).toLocaleDateString()} • {timeAgo(item.createdAt || item.dateLostOrFound)}
             </p>
           </div>
           {match?.reasons?.length > 0 && (

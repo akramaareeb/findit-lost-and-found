@@ -7,7 +7,9 @@ import {
   Menu,
   MessageCircle,
   SearchCheck,
+  Moon,
   Shield,
+  Sun,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -21,6 +23,11 @@ export default function AppLayout() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [unread, setUnread] = useState(0);
+  const [dark, setDark] = useState(() => localStorage.getItem('findit-theme') === 'dark');
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark);
+    localStorage.setItem('findit-theme', dark ? 'dark' : 'light');
+  }, [dark]);
   useEffect(() => {
     if (!user) {
       setUnread(0);
@@ -135,6 +142,14 @@ export default function AppLayout() {
             )}
           </div>
           <button
+            className="rounded-xl border p-2"
+            aria-label="Toggle dark mode"
+            title={dark ? 'Light mode' : 'Dark mode'}
+            onClick={() => setDark((v) => !v)}
+          >
+            {dark ? <Sun size={20} /> : <Moon size={20} />}
+          </button>
+          <button
             className="rounded-xl border p-2 lg:hidden"
             aria-label="Toggle menu"
             onClick={() => setOpen((v) => !v)}
@@ -183,6 +198,7 @@ export default function AppLayout() {
         <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-3 px-4 py-6 text-sm text-stone-600 sm:px-6">
           <span>FindIt — report, match and recover belongings safely.</span>
           <span>Never share OTPs or pay a fee to recover an item.</span>
+          <span>© {new Date().getFullYear()} FindIt. All rights reserved.</span>
         </div>
       </footer>
     </div>
