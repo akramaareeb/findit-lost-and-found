@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext';
 import { CATEGORIES } from '../constants/categories';
 import ItemCard from '../components/items/ItemCard';
 import {
+  Avatar,
   ConfirmDialog,
   EmptyState,
   ErrorState,
@@ -83,6 +84,13 @@ export function DashboardPage() {
   ];
   return (
     <div>
+      <div className="mb-4 flex items-center gap-3">
+        <Avatar user={user} size="h-14 w-14 text-lg" />
+        <div>
+          <p className="text-lg font-bold">{user.name}</p>
+          <p className="text-sm text-stone-500">{user.email}</p>
+        </div>
+      </div>
       <PageHeader
         eyebrow="Dashboard"
         title={`Hello, ${user.name}`}
@@ -1305,13 +1313,33 @@ export function ProfilePage() {
           <Package />
           Profile image
         </h2>
-        {user.profileImage?.url && (
-          <img
-            src={imageUrl(user.profileImage.url)}
-            alt="Profile"
-            className="mt-4 h-28 w-28 rounded-3xl object-cover"
-          />
-        )}
+        <div className="mt-4 flex items-center gap-4">
+          <Avatar user={user} size="h-24 w-24 text-3xl" />
+          {user.profileImage?.url && (
+            <button
+              type="button"
+              className="btn-danger"
+              disabled={busyAction === 'image'}
+              onClick={async () => {
+                if (!window.confirm('Profile photo remove kar dein?')) return;
+                setBusyAction('image');
+                setError('');
+                setMessage('');
+                try {
+                  const { data } = await api.delete('/users/profile-image');
+                  setUser(data.data.user);
+                  setMessage('Profile photo removed.');
+                } catch (err) {
+                  setError(apiError(err));
+                } finally {
+                  setBusyAction('');
+                }
+              }}
+            >
+              Remove photo
+            </button>
+          )}
+        </div>
         <input
           className="input mt-4"
           type="file"

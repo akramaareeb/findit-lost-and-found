@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
+import { Avatar } from '../common/ui';
 
 const navClass = ({ isActive }) =>
   `rounded-full px-3 py-2 text-sm font-medium ${isActive ? 'bg-brand-50 text-brand-700' : 'text-stone-700 hover:bg-stone-100'}`;
@@ -113,7 +114,8 @@ export default function AppLayout() {
                 <Link className="btn-primary" to="/report?type=lost">
                   Report item
                 </Link>
-                <Link className="font-medium text-stone-700" to="/profile">
+                <Link className="flex items-center gap-2 font-medium text-stone-700" to="/profile">
+                  <Avatar user={user} size="h-9 w-9 text-xs" />
                   {user.name}
                 </Link>
                 <button className="btn-secondary" onClick={handleLogout}>

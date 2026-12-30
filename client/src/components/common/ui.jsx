@@ -1,4 +1,5 @@
 import { AlertCircle, Inbox, Loader2, X } from 'lucide-react';
+import { imageUrl } from '../../services/api';
 
 export function Spinner({ label = 'Loading...' }) {
   return (
@@ -84,4 +85,30 @@ export function ConfirmDialog({
 }
 export function FieldError({ error }) {
   return error ? <p className="mt-1 text-sm text-red-600">{error.message}</p> : null;
+}
+
+export function Avatar({ user, size = 'h-10 w-10 text-sm' }) {
+  if (user?.profileImage?.url) {
+    return (
+      <img
+        src={imageUrl(user.profileImage.url)}
+        alt={user.name || 'Profile'}
+        className={`${size} shrink-0 rounded-full object-cover ring-2 ring-amber-300`}
+      />
+    );
+  }
+  const letters = (user?.name || '?')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase())
+    .join('');
+  return (
+    <span
+      className={`${size} inline-flex shrink-0 items-center justify-center rounded-full bg-brand-700 font-bold text-white ring-2 ring-amber-300`}
+      aria-label={user?.name || 'Profile'}
+    >
+      {letters}
+    </span>
+  );
 }

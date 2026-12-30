@@ -50,6 +50,14 @@ const updateProfileImage = asyncHandler(async (req, res) => {
   await deleteImages(oldImage);
   res.status(200).json({ success: true, message: 'Profile image updated', data: { user } });
 });
+const removeProfileImage = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user.id);
+  const oldImage = user.profileImage?.publicId ? [user.profileImage] : [];
+  user.profileImage = undefined;
+  await user.save();
+  await deleteImages(oldImage);
+  res.status(200).json({ success: true, message: 'Profile photo removed', data: { user } });
+});
 const deleteMyAccount = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user.id).select('+password');
   if (!user || !(await user.comparePassword(req.body.password || '')))
@@ -99,6 +107,7 @@ module.exports = {
   updateProfile,
   changePassword,
   updateProfileImage,
+  removeProfileImage,
   deleteMyAccount,
   listSessions,
   revokeSession,

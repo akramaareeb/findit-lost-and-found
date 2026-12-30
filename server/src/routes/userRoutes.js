@@ -9,6 +9,7 @@ router.use(authenticate);
 router.get('/profile', controller.getProfile);
 router.patch('/profile', validate(validators.updateProfileSchema), controller.updateProfile);
 router.patch('/profile-image', uploadProfileImage, controller.updateProfileImage);
+router.delete('/profile-image', controller.removeProfileImage);
 router.patch(
   '/change-password',
   validate(validators.changePasswordSchema),
