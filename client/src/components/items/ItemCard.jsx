@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CalendarDays, MapPin, PackageSearch } from 'lucide-react';
+import { CalendarDays, CheckCircle2, MapPin, PackageSearch } from 'lucide-react';
 import { imageUrl } from '../../services/api';
 
 export default function ItemCard({ item, match }) {
@@ -7,11 +7,16 @@ export default function ItemCard({ item, match }) {
   return (
     <article className="overflow-hidden rounded-3xl border border-stone-200 bg-cream shadow-soft transition hover:-transtone-y-0.5">
       <Link to={`/items/${item._id}`} className="block">
-        <div className="flex aspect-[16/10] items-center justify-center bg-stone-100">
+        <div className="relative flex aspect-[16/10] items-center justify-center bg-stone-100">
           {image ? (
             <img src={imageUrl(image)} alt={item.title} className="h-full w-full object-cover" />
           ) : (
             <PackageSearch size={52} className="text-stone-400" />
+          )}
+          {(item.status === 'recovered' || item.status === 'returned') && (
+            <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-sm font-bold text-white shadow">
+              <CheckCircle2 size={16} /> Recovered
+            </span>
           )}
         </div>
         <div className="p-5">
