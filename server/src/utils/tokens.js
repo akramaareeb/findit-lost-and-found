@@ -7,9 +7,9 @@ function assertSecrets() {
     throw new Error('JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be configured');
   }
 }
-function signAccessToken(user) {
+function signAccessToken(user, sid) {
   assertSecrets();
-  return jwt.sign({ sub: user.id, type: 'access' }, env.JWT_ACCESS_SECRET, {
+  return jwt.sign({ sub: user.id, type: 'access', sid }, env.JWT_ACCESS_SECRET, {
     expiresIn: env.JWT_ACCESS_EXPIRES_IN,
     algorithm: 'HS256',
   });
@@ -56,7 +56,7 @@ function cookieOptions(maxAge, path = '/') {
 }
 function setAuthCookies(res, accessToken, refreshToken) {
   res.cookie('access_token', accessToken, cookieOptions(env.JWT_ACCESS_EXPIRES_MS));
-  res.cookie('refresh_token', refreshToken, cookieOptions(env.JWT_REFRESH_EXPIRES_MS, '/api/v1/auth'));
+  res.cookie('refresh_token', refreshToken, cookieOptions(env.JWT_REFRESH_EXPIRES_MS));
   const csrfToken = crypto.randomBytes(32).toString('hex');
   res.cookie('csrf_token', csrfToken, {
     ...cookieOptions(env.JWT_REFRESH_EXPIRES_MS),
@@ -66,6 +66,7 @@ function setAuthCookies(res, accessToken, refreshToken) {
 }
 function clearAuthCookies(res) {
   res.clearCookie('access_token', cookieOptions(0));
+  res.clearCookie('refresh_token', cookieOptions(0));
   res.clearCookie('refresh_token', cookieOptions(0, '/api/v1/auth'));
   res.clearCookie('csrf_token', { ...cookieOptions(0), httpOnly: false });
 }

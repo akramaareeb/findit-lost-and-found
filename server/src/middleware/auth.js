@@ -14,11 +14,17 @@ const authenticate = asyncHandler(async (req, res, next) => {
   } catch {
     throw new ApiError(401, 'Invalid or expired access token');
   }
-  const user = await User.findById(payload.sub);
+  const user = await User.findById(payload.sub).select('+refreshTokens');
   if (!user) throw new ApiError(401, 'User no longer exists');
   if (!user.isActive) throw new ApiError(403, 'Account is suspended');
   if (user.passwordChangedAt && payload.iat * 1000 < user.passwordChangedAt.getTime() - 1000) {
     throw new ApiError(401, 'Password was changed. Please log in again');
+  }
+  if (payload.sid) {
+    const session = (user.refreshTokens || []).find((t) => t.sid === payload.sid);
+    if (!session || session.expiresAt <= new Date()) {
+      throw new ApiError(401, 'This device was logged out. Please log in again');
+    }
   }
   req.user = user;
   next();

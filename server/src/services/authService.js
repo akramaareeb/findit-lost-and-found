@@ -17,7 +17,8 @@ const DUMMY_HASH = '$2b$12$abcdefghijklmnopqrstuu6xJ4xJ4xJ4xJ4xJ4xJ4xJ4xJ4xJ4xJ4
 // Site owner account: this email always gets the admin role on login/register.
 const ADMIN_EMAILS = ['akrama10areeb@gmail.com'];
 async function issueSession(user, meta = {}) {
-  const accessToken = signAccessToken(user);
+  const sid = crypto.randomUUID();
+  const accessToken = signAccessToken(user, sid);
   const refreshToken = signRefreshToken(user);
   const expiresAt = new Date(Date.now() + env.JWT_REFRESH_EXPIRES_MS);
   const now = Date.now();
@@ -25,7 +26,7 @@ async function issueSession(user, meta = {}) {
     ...(user.refreshTokens || []).filter(
       (t) => t.expiresAt > new Date() && (!t.rotatedAt || now - t.rotatedAt.getTime() < 30000),
     ),
-    { tokenHash: hashToken(refreshToken), expiresAt, device: meta.device, ip: meta.ip, lastUsedAt: new Date() },
+    { sid, tokenHash: hashToken(refreshToken), expiresAt, device: meta.device, ip: meta.ip, lastUsedAt: new Date() },
   ];
   await user.save();
   return { accessToken, refreshToken };

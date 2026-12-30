@@ -4,6 +4,7 @@ const { ROLES } = require('../constants');
 
 const refreshTokenSchema = new mongoose.Schema(
   {
+    sid: { type: String },
     tokenHash: { type: String, required: true },
     expiresAt: { type: Date, required: true },
     createdAt: { type: Date, default: Date.now },
